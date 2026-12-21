@@ -1,0 +1,392 @@
+\documentclass[11pt,a4paper,linespread=1.22]{ctexart}
+\usepackage[hmargin=25mm,vmargin=21mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{2em}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\pos}[1]{\left(#1\right)_{+}}
+\newtheorem{theorem}{定理}
+\newtheorem{lemma}[theorem]{引理}
+\title{Erd\H{o}s 第 460 题中的子和振荡与贪心损失}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+对互素贪心扫描中入选的正距离 $d<n$，若 $n-d$ 有不超过 $d$ 的素因子，
+就把 $1/d$ 计入非粗子和。我们证明，带零和去零两种扫描的非粗子和
+可以在同一整数上同时任意小，此时互补子和还可任意大。
+两版非粗子和也能同时任意大。下振证明在一个同余类内估计加权二次矩，
+再沿最小素因子分层对平方根差求和。我们还给出两版总和在相邻整数上的
+精确关系，确定每个前缀上贪心相对最优选择的最大损失和正值取等条件，
+并证明全区间上的两版损失可以同时无界。
+\end{abstract}
+
+\section{有限扫描与问题的量词}
+
+给定 $n\in\NN=\{0,1,\ldots\}$，从小到大扫描 $1\le d<n$。
+带零版（$+$）预先选入距离 $0$，去零版（$-$）从空集开始。
+若 $1$ 在扫描范围内就直接选入。此后，当且仅当对每个先前入选的
+$e$ 都有 $\gcd(n-d,n-e)=1$ 时选入 $d$。
+记最终选出的正距离集合为 $S_b(n)$，零不参与求和。
+
+称 $n-d$ 为距离 $d$ 的来源。记 $P^-(m)$ 为 $m>1$ 的最小素因子，
+约定 $P^-(1)=+\infty$。置 $\wt(A)=\sum_{d\in A}1/d$，定义
+\[
+ T_b(n)=\wt(S_b(n)),\qquad
+ G_b(n)=\sum_{\substack{d\in S_b(n)\\P^-(n-d)\le d}}\frac1d,
+ \qquad L_b(n)=T_b(n)-G_b(n).
+\]
+每个距离只计一次，允许见证素数等于 $d$。例如
+$S_+(6)=\{1,5\}$，$S_-(6)=\{1,2,3,5\}$，
+故 $G_+(6)=0$，$G_-(6)=5/6$。
+
+下文采用文献 \cite{FC} 的截断和编号。第（一）、（二）、（三）问依次问
+$T_+,G_+,L_+$ 是否随 $n\to\infty$ 趋于正无穷，另有去零版 $T_-$ 的问题。
+文献 \cite[第 64 页]{E} 检查零项，文献 \cite[第 91 页]{EG} 只检查先前的
+正下标，且把自粗子和列在拆分的第一项。本文统一要求 $0<d<n$。
+
+\begin{theorem}\label{th:osc}
+对任意 $\varepsilon>0$、$C\in\RR$ 和 $K\in\NN$，存在 $n,m\ge K$，
+使每个 $b\in\{+,-\}$ 都满足
+\[
+ G_b(n)<\varepsilon,\qquad L_b(n)>C,\qquad G_b(m)>C.
+\]
+另可预先指定任意 $D\in\NN$，要求 $D!\mid n+1$。
+\end{theorem}
+
+因此 $\liminf_n\max_b G_b(n)=0$，$\limsup_n\min_b G_b(n)=+\infty$。
+第（二）问的答案是否定的。Benson 的 Lean 证明 \cite{B} 已给出否定答案及
+大值构造，文献 \cite{BL} 另有利用条件极限分布证明零下极限的候选稿。
+本文直接在同一个同余类内估计两版的加权平均。
+
+\section{自粗点与相邻耦合}
+
+若 $P^-(n-d)>d$，称距离 $d$ 在 $n$ 处自粗。若 $n-d$ 与某个先前的
+$n-e$ 有公共素因子，该素数必整除 $d-e\in[1,d]$。故自粗点在两版中
+都自动入选，从而
+\begin{equation}\label{eq:L}
+ L_b(n)=L(n):=\sum_{\substack{1\le d<n\\P^-(n-d)>d}}\frac1d .
+\end{equation}
+由非负性，第（三）问的肯定结论蕴含第（一）问及其去零变体的肯定结论。
+
+设 $n>0$。把端点改为 $n+1$，每个距离加一，来源 $n-d$ 保持原值。
+零变成首个正距离，原来的第一步因相邻两整数互素也能通过。
+其余步骤的互素检验逐项相同，归纳得
+\[
+ S_-(n+1)=\{1\}\cup\{d+1:d\in S_+(n)\}.
+\]
+当 $n\ge2$ 时，
+\[
+ 0\le T_-(n+1)-T_+(n)
+ =1-\sum_{d\in S_+(n)}\left(\frac1d-\frac1{d+1}\right)\le\frac12 .
+\]
+括号内的和至少包含 $d=1$ 的贡献，至多为全区间的望远镜和。
+故第（一）问与去零变体等价。
+
+对任一版本，下面的条件刻画了总和发散所需的补偿：
+\begin{equation}\label{eq:criterion}
+ T_b\to+\infty\quad\Longleftrightarrow\quad
+ \forall R,B\in\RR\ \exists K\ \forall n\ge K,\quad
+ L(n)\le R\ \Longrightarrow\ G_b(n)\ge B.
+\end{equation}
+正向只需取 $T_b(n)\ge B+R$。逆向令 $R=B$，再用两部分非负。
+因此若第（一）问成立而第（三）问失败，则沿每条趋于无穷且 $L$ 有界的
+序列，两版 $G_b$ 都必须趋于无穷。第（一）、（三）问的逐点发散性在本文中仍未解决。
+
+\section{两版同时上振}
+
+给定 $P\ge5$，可取任意大的偶数 $m>2P$，使所有不超过 $2P$ 的奇素数
+均整除 $m+1$。取这些奇素数之积的奇数倍再减一即可。
+对每个 $5\le p\le P$ 的素数，令 $d=2p-1$，则 $p\mid m-d$。
+若较早点与它冲突，公共素因子 $q$ 必为奇数且不超过 $d$，
+从而 $q\mid d+1=2p$。因此 $q=p$，较早点只能是 $p-1$。
+该距离为大于二的偶数，带零版中被零挡住，去零版中被 $2$ 挡住，
+因为 $m-2$ 与 $m-1$ 互素，距离 $2$ 必入选。
+故两版都选到 $2p-1$。由素数倒数和发散，
+$\sum_{5\le p\le P}1/(2p-1)$ 可以任意大。下文素数和与素数积中的
+$p,q$ 均遍历素数。这里用到的素数倒数和发散也可直接看出。
+展开几何级数得 $\sum_{j\le P}1/j\le\prod_{p\le P}(1-1/p)^{-1}$，
+再用 $-\log(1-1/p)\le2/p$ 和调和级数发散即可。
+
+\section{同一同余类内的下振}
+
+\begin{lemma}\label{lem:trough}
+对每个 $\varepsilon>0$、$D\in\NN$，存在 $n\ge D$，
+满足 $D!\mid n+1$ 且 $G_+(n)+G_-(n)<\varepsilon$。
+\end{lemma}
+
+\begin{proof}
+令 $\delta=\varepsilon/1024$。取 $A>D$ 使 $\varphi(A)/A\le\delta^2$。
+由于素数倒数和发散，$\prod_p(1-1/p)$ 趋零，取足够多不同素数之积即可。
+置 $Q=A!$。取 $B\ge A$ 使 $\sum_{p\le B}1/p>4Q^2/\delta^2$，记
+\[
+ J=\prod_{A<q\le B}q,\qquad E=Q(QJ+1).
+\]
+固定以上参数后再取 $N\ge\max(3,B)$。记
+\[
+ \begin{gathered}
+ s=1+\frac{\log 2}{\log N},\qquad w(k)=k^{-s}\ (k\ge1),\qquad
+ Z=\sum_{k\ge1}w(k),\\
+ \mathcal N=\{1\le n\le N:Q\mid n+1\},\qquad W=Q\sum_{n\in\mathcal N}w(n).
+ \end{gathered}
+\]
+当 $k\le N$ 时 $k^s\le4k$，由调和级数发散可取 $Z>B^2E+32Q$。
+对每个 $j\ge1$，从 $jN$ 到 $(j+1)N-1$ 的整块总权
+至多为 $Nw(jN)=w(j)/2$，故 $Z\le4\sum_{k\le N}w(k)$。
+将 $2Q\le k\le N$ 映到 $Q\lfloor k/Q\rfloor-1$，
+所得整数属于 $\mathcal N$，其权只增，每点至多有 $Q$ 个原像。因此
+\begin{equation}\label{eq:mass}
+ Z\le16W+16Q,\qquad 0<Z\le32W .
+\end{equation}
+
+\paragraph{按最小素因子分行。}
+固定一个版本。将 $G_b(n)$ 中的 $1/d$ 分给第 $p=P^-(n-d)$ 行，
+记行权为 $u_p(n)$。来源两两互素，故每行至多一项，空行取零。
+对整数 $j\ge1$，记 $Z_j$ 为所有 $P^-(k)\ge j$ 的正整数的总权，
+$D_j=Z_j-Z_{j+1}$。对素数 $p\le N$，乘以 $p$ 将 $Z_p$ 对应的
+整数单射到 $D_p$ 对应的一层，所以 $Z_p\le p^sD_p\le4pD_p$。
+
+若 $Y\ge Y'\ge0$，$D'=Y-Y'$，$Y\le4pD'$，则
+\begin{equation}\label{eq:root}
+ \sqrt{2D'/p}\le6(\sqrt Y-\sqrt{Y'}).
+\end{equation}
+事实上 $D'\le2\sqrt Y(\sqrt Y-\sqrt{Y'})$。
+当 $Y>0$ 时可得 $\sqrt Y\le8p(\sqrt Y-\sqrt{Y'})$，代回即得。
+$Y=0$ 时显然成立。先用柯西不等式，再固定 $d$ 求和，得
+\[
+ \left(\sum_{n\le N}w(n)u_p(n)\right)^2
+ \le Z\sum_{n\le N}w(n)u_p(n)^2
+ \le ZD_p\sum_{d\ge p}d^{-2}\le 2ZD_p/p .
+\]
+这里 $k=n-d$ 属于第 $p$ 层，且 $w(n)\le w(k)$。
+由于 $Z_{B+1}\sum_{p\le B}1/p\le\sum_{p\le B}Z_p/p\le4Z$，
+对 $B<p\le N$ 应用式 \eqref{eq:root} 后相加可得
+\begin{equation}\label{eq:tail}
+ Q\sum_{n\in\mathcal N}w(n)\sum_{p>B}u_p(n)
+ \le6Q\sqrt{ZZ_{B+1}}\le6\delta Z\le192\delta W .
+\end{equation}
+
+\paragraph{初段。}
+若 $n\in\mathcal N$ 且 $q\le A$ 为素数，则 $q\mid n-d$ 当且仅当
+$q\mid d+1$。若第 $p\le A$ 行有一项，则 $p\le d<n$。
+此前的 $p-1$ 自粗，故已入选，且其来源能被 $p$ 整除，矛盾。
+当 $p>A$ 时，最小素因子条件又迫使每个有贡献的 $d$ 满足
+$\gcd(A,d+1)=1$。
+
+\paragraph{中段的平移单射。}
+令 $F_j$ 为没有落在 $(A,j)$ 内的素因子的正整数总权，$C_j=F_j-F_{j+1}$。
+于是 $F_{A+1}=Z$。对 $A<p\le B$，同样用乘 $p$ 的单射得 $F_p\le4pC_p$。
+固定 $d$，对所有在第 $p$ 行出现且 $n\in\mathcal N$ 的 $k=n-d$，有
+\begin{equation}\label{eq:translate}
+ Q\sum_k w(k)\le C_p+E .
+\end{equation}
+其中 $k\le QJ$ 的部分乘 $Q$ 后至多为 $E$。对其余 $k$，
+取 $Q$ 个像 $k-iJ$，$0\le i<Q$。它们均为正，仍属 $C_p$ 这一层，
+且权只增。由于所有 $k$ 模 $Q$ 均同余于 $-1-d$，且 $\gcd(J,Q)=1$，
+像唯一确定 $i$ 的模 $Q$ 余数，因而唯一确定 $i$ 和 $k$。
+
+对距离使用另一个单射 $(d,i)\mapsto(d+i,(d+1)\bmod A)$，$0\le i<A$。
+两个输出可确定 $i$ 模 $A$ 的余数。由 $d\ge p>A$ 有 $d+i\le2d$，于是
+\[
+ A\sum_{\substack{d\ge p\\(A,d+1)=1}}d^{-2}
+ \le4\varphi(A)\sum_{k\ge p}k^{-2}\le8\varphi(A)/p .
+\]
+置 $V_p=Q\sum_{n\in\mathcal N}w(n)u_p(n)$，用柯西不等式、
+式 \eqref{eq:translate} 和上一式，得
+\[
+ V_p^2\le WQ\sum_{n\in\mathcal N}w(n)u_p(n)^2
+ \le W\delta^2\,\frac8p(C_p+E).
+\]
+将式 \eqref{eq:root} 用于 $F_p,F_{p+1}$，可得
+\[
+ V_p\le\delta\sqrt W\left(12(\sqrt{F_p}-\sqrt{F_{p+1}})+4\sqrt E\right).
+\]
+合数层权为零，平方根差连加后相消。再用 $B\sqrt E\le\sqrt Z$，
+得到 $\sum_{A<p\le B}V_p\le16\delta\sqrt{WZ}\le96\delta W$。
+
+加上式 \eqref{eq:tail} 的远段，再将两版相加，得
+\[
+ Q\sum_{n\in\mathcal N} w(n)(G_+(n)+G_-(n))
+ \le576\delta W<\varepsilon W .
+\]
+故有一个 $n$ 满足所求小值条件，又有 $n+1\ge A!\ge A>D$ 且 $D!\mid A!$。
+\end{proof}
+
+为完成定理 \ref{th:osc}，将 $D$ 增大至至少为 $K$，
+且满足 $\sum_{p\le D}1/p>C$。初段的论证说明，所得 $n$ 处所有
+$p\le D$ 对应的 $p-1$ 都自粗。因此 $L(n)\ge\sum_{p\le D}1/(p-1)>C$。
+
+\section{每个前缀上的精确损失}
+
+称整数距离集 $A\subseteq[1,n)$ 可行，若其来源 $n-d$ 两两互素，
+且在带零版中每个来源还与 $n$ 互素。比较集合可以舍去 $1$。
+再要求所有 $d\in A$ 满足 $d\le y$，记此时 $\wt(A)$ 的最大值为 $M_b(n,y)$。
+定义
+\[
+ \Delta_b(n,y)=M_b(n,y)-\wt(S_b(n)\cap[1,y]),\qquad
+ H_r(y)=\sum_{p+r\le y}\frac1{p+r}.
+\]
+
+\begin{theorem}\label{th:prefix}
+对任意整数 $y\ge3$，在所有整数 $n>y$ 上有下表。
+最后一列给出最大值为正时取到它的充要条件。
+\[
+\begin{array}{cccc}
+ b&\max_{n>y}\Delta_b(n,y)&\text{首次为正的 }y&\text{取等条件}\\
+ \midrule
+ +&\pos{H_1(y)-1}&14& p\mid n-1\quad(p<y)\\
+ -&\pos{H_2(y)-1/2}&7& p\mid n-2\quad(p<y-1)
+\end{array}
+\]
+其中 $v_+=\max(0,v)$。
+\end{theorem}
+
+\begin{proof}
+令 $S=S_b(n)\cap[1,y]$。每个 $d\in A\setminus S$ 都曾被一个较早的
+$e\in S\setminus A$ 挡住，即有素数 $p$ 同时整除 $n-e,n-d$。
+这是因为 $A$ 可行，带零时也不可能由零挡住 $d$。
+给每个新增距离指定一枚这样的素数。由 $A$ 的互素条件，指定的素数互异。
+无删点时就没有新增点。否则令 $x=\min(S\setminus A)$。
+每个新增点都满足 $d\ge e+p\ge x+p$，故
+\begin{equation}\label{eq:charge}
+ \wt(A)-\wt(S)\le H_x(y)-1/x .
+\end{equation}
+若取等，则对所有 $p+x\le y$，都须在 $d=p+x$ 处用到素数 $p$，
+于是 $p\mid n-x$。
+
+若两集合有共同的偶来源（计入带零版的种子），则新增和删去的来源全为奇数。
+所指定的 $p$ 为奇素数，且 $d-e$ 是 $p$ 的正偶数倍，故增益至多为
+\begin{equation}\label{eq:even}
+ \sum_{\substack{p>2\\2p+x\le y}}\frac1{2p+x}-\frac1x .
+\end{equation}
+下面证明该式或非正，或严格小于 $H_1(y)-1$。
+当 $y\le17$ 时，对 $x$ 分别在 $[1,3],[4,7],[8,17]$ 的情形，
+求和至多用到前三、前二、第一枚奇素数。把和乘以 $x$，
+用各项的单调性代入区间右端，分别得上界 $491/663,210/221,17/23$。
+
+当 $y\ge18$ 时令 $U_t(x)=\sum_{2<p<t}1/(2p+x)$。对 $a,x>0$ 有
+\[
+ \frac1{a+x}\le\frac a{(a+9)^2}+\frac{81}{(a+9)^2x},
+\]
+通分即为 $a(x-9)^2\ge0$。取 $a=2p$ 并对 $2<p<t$ 求和，
+将右侧两个系数之和分别记为 $a_t,b_t$，得 $U_t(x)\le a_t+b_t/x$。
+用有理数直接相加可得
+\[
+\begin{array}{ccccc}
+ t&u&a_t\text{ 的严格上界}&b_t\text{ 的严格上界}&H_1(u)-1\\
+ \midrule
+ 8&18&81/1000&738/1000&43/504\\
+ 12&20&104/1000&822/1000&341/2520\\
+ 24&24&176/1000&996/1000&223/1260
+\end{array}
+\]
+因此 $U_t(x)-1/x<H_1(u)-1$。前两行分别处理 $18\le y\le19$ 和
+$20\le y\le23$。当 $y\ge24$ 时，逐项比较可知
+$H_1(y)-U_y(x)$ 关于 $y$ 单调不减。结合末行即得式 \eqref{eq:even} 所需估计。
+
+带零版中，保留 $1$ 时 $n,n-1$ 之中必有一个共同偶来源。
+若舍去 $1$，就在式 \eqref{eq:charge} 中取 $x=1$。
+去零版原本必选 $1,2$，两点都保留时也有共同偶来源。若舍去 $1$，
+则所得上界严格小于 $H_2(y)-1/2$，因为
+\[
+ H_1(y)-H_2(y)\le
+ \sum_{j=2}^{y-2}\left(\frac1{j+1}-\frac1{j+2}\right)+\frac1y
+ =\frac13 .
+\]
+若保留 $1$ 而舍去 $2$，则 $x=2$。至此得到两版上界及正值取等的必要条件。
+利用单调性并直接计算 $y=13,14$ 和 $y=6,7$ 即得正值阈值。
+
+证明带零版正值取等的充分性。假设所有 $p<y$ 都整除 $n-1$。
+此时 $n$ 为奇数，$1,2$ 入选，每个 $3\le d\le y$ 都由 $d-1$ 的
+某个素因子与 $1$ 冲突。保留 $2$，加入所有 $p+1$，其中 $p<y$。
+若两个新来源共有素因子，则它整除距离差，因而小于 $y$，进而须同时
+整除两个不同素数。若与 $2$ 冲突，则公共素因子须整除 $1$。
+若与种子冲突，则公共素因子同时整除 $p+1$ 和 $n$。
+它必小于 $y$，因为 $p+1=y\ge14$ 时 $y$ 为偶数。由假设它又整除
+$n-1$，矛盾。因此增益达到 $H_1(y)-1$。
+
+去零版正值取等时的构造从 $(n-1,y-1)$ 上的带零构造得到。
+上段的可行性论证只需 $y-1\ge6$，即使该构造在原处增益为负也可使用。
+距离全部加一并补回 $1$，原种子成为距离 $1$ 的来源，故仍可行。
+原贪心前缀成为 $\{1,2,3\}$，比较集合保留 $1,3$ 并加入全部 $p+2\le y$，
+增益为 $H_2(y)-1/2$。两种同余条件分别取 $n=y!+r$（$r=1,2$）就能实现。
+若上界为零，贪心前缀本身即取等。
+\end{proof}
+
+\section{全区间上同时无界的损失}
+
+令 $\Delta_b(n)=\Delta_b(n,n-1)$。前缀替换可能与原有尾点冲突。
+下面用一个对两版都适用的和控制因此删掉的权重。
+
+\begin{theorem}\label{th:full}
+对整数 $y\ge3$，记 $Q=\prod_{p\le y}p$，$h=\#\{p<y:p\text{ 为素数}\}$。
+存在 $y+1<n\le Q^3+1$，满足 $Q\mid n-1$ 且
+\[
+ \min_b\Delta_b(n)\ge H_1(y)-1-3h/y .
+\]
+因此对任意 $C\in\RR$ 和 $K\in\NN$，存在 $n\ge K$ 使两版同时有 $\Delta_b(n)>C$。
+\end{theorem}
+
+\begin{proof}
+对满足上述范围与同余条件的 $n$，舍去 $1$，加入所有 $p<y$ 对应的 $p+1$，
+再删去其余旧点中与新增点冲突的那些。新增点原来均被 $1$ 挡住。
+由上一节的距离差论证，它们彼此相容，也与种子相容，此时同余条件覆盖所有
+不超过 $y$ 的素数。
+
+若旧点 $e\ne1$ 与 $p+1$ 的来源有公共素因子 $q$，则 $q>y$，
+否则 $e$ 原本就与 $1$ 冲突。由 $q\mid e-(p+1)$ 可知 $e>p+1$ 且 $e\ge q$。
+对任一版，每个 $q$ 至多命中一个旧点，故额外删去的权重至多为
+\[
+ \sum_{p<y}\ \sum_{\substack{y<q\le Q^3\\q\mid n-1-p}}\frac1q .
+\]
+令 $k=Q^2$，对 $n=Qi+1$，$1\le i\le k$ 取平均。
+这里 $Q>y$，因为 $Q-1>1$ 的每个素因子都大于 $y$。
+每对 $p,q$ 至多命中 $k/q+1$ 个下标。由初等不等式
+\[
+ (k/q+1)/q\le 2k/q^2+1/k
+ \le2k\left(\frac1{q-1}-\frac1q\right)+1/k ,
+\]
+扩大到所有整数 $y<q\le Q^3$ 求和，每个 $p$ 的代价至多为
+$2k/y+Q^3/k\le3k/y$。故有一处的额外损失至多为 $3h/y$，得到所求下界。
+最后 $h\le y$ 且 $H_1(y)\ge\frac12\sum_{p<y}1/p\to\infty$。
+\end{proof}
+
+\section{形式化声明}
+
+在 Lean~4.36.0 和 Mathlib 中，\texttt{Erdos460.oscillation} 给出两版同时上振和下振、
+第（二）问的否定、共同自粗和、相邻耦合及式 \eqref{eq:criterion}。
+同余加强由 \texttt{Erdos460.factorial\_troughs} 配合增大阈值得到。
+\texttt{Erdos460.greedy\_loss} 给出定理 \ref{th:prefix} 的上界与正值取等条件，
+以及定理 \ref{th:full} 的可行比较集合。两个主声明都用原始递归直接写出扫描，
+第二个声明直接量化有限比较集合。
+
+\paragraph{贡献说明。}
+双语文稿与公开 Lean 接口在人的指导下主要由人工智能系统完成。
+
+\begin{thebibliography}{9}
+\bibitem{E}
+P.~Erd\H{o}s, Problems and results on combinatorial number theory.~III,
+\emph{Number Theory Day}, Lecture Notes in Mathematics \textbf{626},
+Springer, 1977, 43--72, 第 64 页, (9).
+\bibitem{EG}
+P.~Erd\H{o}s and R.~L.~Graham,
+\emph{Old and New Problems and Results in Combinatorial Number Theory},
+Monographies de L'Enseignement Math\'ematique \textbf{28}, 1980，第 91 页.
+\bibitem{FC}
+The Formal Conjectures Authors, \emph{Formal Conjectures},
+Erd\H{o}s problem 460, \texttt{460.lean},
+版本 \texttt{\small 747e8ae5135dcbcf00a1092f13b6eceac30f0358}.
+另见 \url{https://www.erdosproblems.com/460}.
+\bibitem{B}
+S.~H.~Benson, \emph{erdos-460}, 公开 Lean 仓库,
+\texttt{FC460Bridge.lean} 和 \texttt{Oscillation.lean}，
+版本 \texttt{\small 5f7c482b35809d8a544e7e65f3c7f34dd342ee48}.
+\bibitem{BL}
+S.~H.~Benson, \emph{Elementary zero liminf via the conditional limiting law},
+\texttt{ElementaryZeroLiminf.md}, 纸笔证明候选稿，见 \emph{erdos-460},
+版本 \texttt{\small 01ee4f8194dbc16fc765d1f32b6b61180f316997}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,41 @@
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+-j1 -M6144 --tstack=65536 -DautoImplicit=false -DrelaxedAutoImplicit=false -DwarningAsError=true
+PASS GreedyDefs 18.5s
+PASS GreedyScan 20.1s
+PASS GreedyWeights 19.0s
+PASS GreedyBranch 21.3s
+PASS GreedyNeighbor 20.0s
+PASS GreedyPeaks 20.4s
+PASS GreedyCutoff 19.5s
+PASS GreedyLayer 19.0s
+PASS GreedyRows 19.2s
+PASS GreedySift 18.4s
+PASS GreedySquares 21.4s
+PASS GreedyOwner 20.4s
+PASS GreedyModulus 22.9s
+PASS GreedyEarly 21.0s
+PASS GreedyMass 19.3s
+PASS GreedyShift 18.9s
+PASS GreedyMean 18.3s
+PASS GreedySparse 18.4s
+PASS GreedyExchange 20.3s
+PASS Erdos460 21.1s
+PASS GreedyTail 25.9s
+PASS GreedyFront 23.3s
+PASS GreedySwap 23.5s
+PASS GreedyAlign 20.4s
+PASS GreedySecond 22.7s
+PASS GreedyParity 22.2s
+PASS GreedyBill 22.4s
+PASS GreedyMiddle 23.1s
+PASS GreedySharp 19.3s
+PASS GreedyGain 20.0s
+PASS GreedyPublicTroughs 20.1s
+PASS GreedyPhase 19.4s
+PASS GreedyStability 19.9s
+PASS GreedyPool 21.4s
+PASS GreedyEven 20.8s
+PASS GreedyExact 20.6s
+PASS GreedyPublic 20.0s
+PASS Audit 18.4s

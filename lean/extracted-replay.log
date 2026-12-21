@@ -1,0 +1,8 @@
+SHA-256 6cf519c1f6e4808cfccd94848a5138f6f04f76471db20ee8f9832071fd89f98c
+109980471 bytes, 15304 theorem entries
+Targets Erdos460.oscillation, Erdos460.greedy_loss
+Proof dependencies Erdos460.separated_troughs, Erdos460.factorial_troughs
+Axioms Classical.choice, Quot.sound, propext
+Empty working directory, LEAN_PATH unset, leanchecker --from-export
+Lean default kernel accepts the solution
+leanchecker exit 0

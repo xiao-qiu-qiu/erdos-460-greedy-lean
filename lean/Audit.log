@@ -1,0 +1,887 @@
+Erdos460.oscillation :
+  have scan := fun (b : Bool) (n : ℕ) =>
+    Nat.rec (if b = Bool.true then {0} else ∅) fun (t : ℕ) (S : Finset ℕ) =>
+      if t + 1 = 1 ∨ ∀ e ∈ S, (n - (t + 1)).Coprime (n - e) then Insert.insert (t + 1) S else S;
+  have S := fun (b : Bool) (n : ℕ) => {d ∈ scan b n (n - 1) | 0 < d ∧ d < n};
+  have P := fun (n d : ℕ) => ∃ (p : ℕ), Nat.Prime p ∧ p ≤ d ∧ p ∣ n - d;
+  have T := fun (b : Bool) (n : ℕ) => ∑ d ∈ S b n, 1 / ↑d;
+  have G := fun (b : Bool) (n : ℕ) => ∑ d ∈ S b n with (P n) d, 1 / ↑d;
+  have L := fun (b : Bool) (n : ℕ) => ∑ d ∈ S b n with ¬P n d, 1 / ↑d;
+  (∀ (b : Bool) (n : ℕ), T b n = G b n + L b n ∧ L b n = ∑ d ∈ Finset.Ico 1 n with ¬P n d, 1 / ↑d) ∧
+    (∀ (ε : ℝ), 0 < ε → ∀ (C : ℝ) (K : ℕ), ∃ n ≥ K, ∀ (b : Bool), G b n < ε ∧ C < L b n) ∧
+      (∀ (C : ℝ) (K : ℕ), ∃ n ≥ K, ∀ (b : Bool), C < G b n) ∧
+        (∀ (b : Bool), ¬Filter.Tendsto (G b) Filter.atTop Filter.atTop) ∧
+          (∀ (n : ℕ), 0 < n → S Bool.false (n + 1) = Insert.insert 1 (Finset.image Nat.succ (S Bool.true n))) ∧
+            (∀ (n : ℕ),
+                1 < n → 0 ≤ T Bool.false (n + 1) - T Bool.true n ∧ T Bool.false (n + 1) - T Bool.true n ≤ 1 / 2) ∧
+              (Filter.Tendsto (T Bool.true) Filter.atTop Filter.atTop ↔
+                  Filter.Tendsto (T Bool.false) Filter.atTop Filter.atTop) ∧
+                (∀ (b : Bool),
+                    Filter.Tendsto (L b) Filter.atTop Filter.atTop → Filter.Tendsto (T b) Filter.atTop Filter.atTop) ∧
+                  ∀ (b : Bool),
+                    Filter.Tendsto (T b) Filter.atTop Filter.atTop ↔
+                      ∀ (R B : ℝ), ∀ᶠ (n : ℕ) in Filter.atTop, L b n ≤ R → B ≤ G b n
+'Erdos460.oscillation' depends on axioms: [propext, Classical.choice, Quot.sound]
+Erdos460.greedy_loss :
+  have scan := fun (b : Bool) (n : ℕ) =>
+    Nat.rec (if b = Bool.true then {0} else ∅) fun (t : ℕ) (S : Finset ℕ) =>
+      if t + 1 = 1 ∨ ∀ e ∈ S, (n - (t + 1)).Coprime (n - e) then Insert.insert (t + 1) S else S;
+  have S := fun (b : Bool) (n : ℕ) => {d ∈ scan b n (n - 1) | 0 < d ∧ d < n};
+  have w := fun (A : Finset ℕ) => ∑ d ∈ A, 1 / ↑d;
+  have ok := fun (b : Bool) (n : ℕ) (A : Finset ℕ) =>
+    (∀ d ∈ A, 0 < d ∧ d < n) ∧
+      (∀ d ∈ A, b = Bool.true → (n - d).Coprime n) ∧ ∀ d ∈ A, ∀ e ∈ A, d ≠ e → (n - d).Coprime (n - e);
+  have pref := fun (b : Bool) (n y : ℕ) (A : Finset ℕ) => ok b n A ∧ ∀ d ∈ A, d ≤ y;
+  have gap := fun (b : Bool) (n y : ℕ) (A : Finset ℕ) => w A - w ({x ∈ S b n | x ≤ y});
+  have H := fun (r y : ℕ) => ∑ p ∈ (y + 1 - r).primesBelow, 1 / ↑(p + r);
+  (∀ (b : Bool) (n : ℕ), ok b n (S b n)) ∧
+    (∀ (y : ℕ), (H 1 y ≤ 1 ↔ y < 14) ∧ (H 2 y ≤ 1 / 2 ↔ y < 7)) ∧
+      (∀ (n y : ℕ),
+          3 ≤ y →
+            y < n →
+              (∀ (A : Finset ℕ), pref Bool.true n y A → gap Bool.true n y A ≤ Max.max 0 (H 1 y - 1)) ∧
+                (∀ (A : Finset ℕ), pref Bool.false n y A → gap Bool.false n y A ≤ Max.max 0 (H 2 y - 1 / 2)) ∧
+                  (14 ≤ y →
+                      ((∃ (A : Finset ℕ), pref Bool.true n y A ∧ gap Bool.true n y A = H 1 y - 1) ↔
+                        ∀ p ∈ y.primesBelow, p ∣ n - 1)) ∧
+                    (7 ≤ y →
+                      ((∃ (A : Finset ℕ), pref Bool.false n y A ∧ gap Bool.false n y A = H 2 y - 1 / 2) ↔
+                        ∀ p ∈ (y + 1 - 2).primesBelow, p ∣ n - 2))) ∧
+        (∀ (y : ℕ),
+            3 ≤ y →
+              ∃ (n : ℕ),
+                y + 1 < n ∧
+                  n ≤ primorial y ^ 3 + 1 ∧
+                    primorial y ∣ n - 1 ∧
+                      ∀ (b : Bool),
+                        ∃ (A : Finset ℕ), ok b n A ∧ H 1 y - 1 - 3 * ↑y.primesBelow.card / ↑y ≤ w A - w (S b n)) ∧
+          ∀ (C : ℝ) (K : ℕ), ∃ n ≥ K, ∀ (b : Bool), ∃ (A : Finset ℕ), ok b n A ∧ w (S b n) + C < w A
+'Erdos460.greedy_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+Declaration GreedyDefs Erdos460.greedyPrefix [propext, Classical.choice, Quot.sound]
+Declaration GreedyDefs Erdos460.greedyPrefix._sunfold [propext, Classical.choice, Quot.sound]
+Declaration GreedyDefs Erdos460.greedyPrefix._f [propext, Classical.choice, Quot.sound]
+Declaration GreedyDefs Erdos460.properSum [propext, Classical.choice, Quot.sound]
+Declaration GreedyDefs Erdos460.Rough [propext]
+Declaration GreedyDefs Erdos460.Proper [propext]
+Declaration GreedyDefs Erdos460.greedyPrefix.match_1 []
+Declaration GreedyDefs Erdos460.greedyPrefix._unsafe_rec [propext, Classical.choice, Quot.sound]
+Declaration GreedyDefs Erdos460.selected [propext, Classical.choice, Quot.sound]
+Declaration GreedyDefs Erdos460.totalSum [propext, Classical.choice, Quot.sound]
+Declaration GreedyDefs Erdos460.roughSum [propext, Classical.choice, Quot.sound]
+Audited GreedyDefs (11 declarations)
+Declaration GreedyWeights Erdos460.portion_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.portion [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.restMass [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.gain [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.wt [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.layer [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.portion_summable [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.wt_summable [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.wt_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedyWeights Erdos460.row [propext, Classical.choice, Quot.sound]
+Audited GreedyWeights (10 declarations)
+Declaration GreedySift Erdos460.charge_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedySift Erdos460.chargeMass [propext, Classical.choice, Quot.sound]
+Declaration GreedySift Erdos460.charge_summable [propext, Classical.choice, Quot.sound]
+Declaration GreedySift Erdos460.hit [propext]
+Declaration GreedySift Erdos460.freeMass [propext, Classical.choice, Quot.sound]
+Declaration GreedySift Erdos460.aligned [propext, Classical.choice, Quot.sound]
+Declaration GreedySift Erdos460.pass [propext]
+Declaration GreedySift Erdos460.permitted [propext, Classical.choice, Quot.sound]
+Declaration GreedySift Erdos460.chargeMass_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedySift Erdos460.charge [propext, Classical.choice, Quot.sound]
+Declaration GreedySift Erdos460.period [propext, Classical.choice, Quot.sound]
+Audited GreedySift (11 declarations)
+Declaration GreedyRows Erdos460.row_unique [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows Erdos460.greedyPrefix.eq_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows Erdos460.properSum_eq [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows Erdos460.row.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows Erdos460.selected.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows Erdos460.row_spec [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows Erdos460.greedyPrefix.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows _private.GreedyRows.0.Erdos460.row_data._simp_1_3 [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows _private.GreedyRows.0.Erdos460.prefix_coprime [propext, Classical.choice, Quot.sound]
+Declaration GreedyRows _private.GreedyRows.0.Erdos460.row_data [propext, Classical.choice, Quot.sound]
+Audited GreedyRows (10 declarations)
+Declaration GreedySquares Erdos460.shifted_square_bound._simp_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySquares Erdos460.shifted_square_bound [propext, Classical.choice, Quot.sound]
+Declaration GreedySquares Erdos460.shifted_square_bound._proof_1_3 [propext, Classical.choice, Quot.sound]
+Declaration GreedySquares Erdos460.shifted_square_bound._simp_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedySquares _private.GreedySquares.0.Erdos460.shifted_portion_le_layer._proof_1_1 [propext, Quot.sound]
+Declaration GreedySquares Erdos460.reciprocal_squares_le [propext, Classical.choice, Quot.sound]
+Declaration GreedySquares _private.GreedySquares.0.Erdos460.shifted_portion_le_layer [propext,
+ Classical.choice,
+ Quot.sound]
+Audited GreedySquares (7 declarations)
+Declaration GreedyLayer Erdos460.restMass_split._proof_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyLayer Erdos460.restMass_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedyLayer Erdos460.restMass_split [propext, Classical.choice, Quot.sound]
+Declaration GreedyLayer Erdos460.portion.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyLayer _private.GreedyLayer.0.Erdos460.rest_summable [propext, Classical.choice, Quot.sound]
+Declaration GreedyLayer Erdos460.layer_lower [propext, Classical.choice, Quot.sound]
+Declaration GreedyLayer Erdos460.restMass_split._proof_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyLayer _private.GreedyLayer.0.Erdos460.mul_mem_layer [propext, Classical.choice, Quot.sound]
+Audited GreedyLayer (8 declarations)
+Declaration GreedyMean _private.GreedyMean.0.Erdos460.gain_pointwise [propext, Classical.choice, Quot.sound]
+Declaration GreedyMean Erdos460.gain_bound.match_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyMean Erdos460.gain_bound [propext, Classical.choice, Quot.sound]
+Declaration GreedyMean Erdos460.weighted_mean [propext, Classical.choice, Quot.sound]
+Declaration GreedyMean Erdos460.gain.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyMean Erdos460.restMass.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyMean Erdos460.layer_cost [propext, Classical.choice, Quot.sound]
+Declaration GreedyMean _private.GreedyMean.0.Erdos460.gain_second [propext, Classical.choice, Quot.sound]
+Audited GreedyMean (8 declarations)
+Declaration GreedyCutoff Erdos460.weight_cutoff._proof_1_2 [propext, Quot.sound]
+Declaration GreedyCutoff _private.GreedyCutoff.0.Erdos460.cutoff_mass [propext, Classical.choice, Quot.sound]
+Declaration GreedyCutoff _private.GreedyCutoff.0.Erdos460.cutoff_prefix [propext, Classical.choice, Quot.sound]
+Declaration GreedyCutoff _private.GreedyCutoff.0.Erdos460.cutoff_block [propext, Classical.choice, Quot.sound]
+Declaration GreedyCutoff Erdos460.weight_cutoff._proof_1_1 [propext, Quot.sound]
+Declaration GreedyCutoff Erdos460.weight_cutoff [propext, Classical.choice, Quot.sound]
+Audited GreedyCutoff (6 declarations)
+Declaration Erdos460 Erdos460.proper_frequently_small [propext, Classical.choice, Quot.sound]
+Declaration Erdos460 Erdos460.selected_six [propext, Classical.choice, Quot.sound]
+Declaration Erdos460 _private.Erdos460.0.Erdos460.lower_mass [propext, Classical.choice, Quot.sound]
+Declaration Erdos460 Erdos460.wt.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration Erdos460 Erdos460.selected_six_variant [propext, Classical.choice, Quot.sound]
+Declaration Erdos460 Erdos460.wt_le_one [propext, Classical.choice, Quot.sound]
+Declaration Erdos460 Erdos460.proper_not_tendsto [propext, Classical.choice, Quot.sound]
+Declaration Erdos460 _private.Erdos460.0.Erdos460.deficit [propext, Classical.choice, Quot.sound]
+Declaration Erdos460 Erdos460.erdos_460.parts.ii [propext, Classical.choice, Quot.sound]
+Audited Erdos460 (9 declarations)
+Declaration GreedyAlign Erdos460.aligned_mass [propext, Classical.choice, Quot.sound]
+Declaration GreedyAlign Erdos460.huge_cutoff [propext, Classical.choice, Quot.sound]
+Declaration GreedyAlign _private.GreedyAlign.0.Erdos460.align_reciprocal [propext, Classical.choice, Quot.sound]
+Declaration GreedyAlign Erdos460.aligned_mass._proof_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyAlign Erdos460.aligned_mass._proof_1_2 [propext, Quot.sound]
+Declaration GreedyAlign Erdos460.aligned_mass._proof_1_3 [propext, Quot.sound]
+Audited GreedyAlign (6 declarations)
+Declaration GreedyScan Erdos460.greedyPrefix.eq_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan _private.GreedyScan.0.Erdos460.mem_after_scan._proof_1_1 [propext, Quot.sound]
+Declaration GreedyScan Erdos460.scan_iff._proof_1_3 [propext, Quot.sound]
+Declaration GreedyScan Erdos460.mem_prefix_le [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan _private.GreedyScan.0.Erdos460.rough_test._proof_1_1 [propext, Quot.sound]
+Declaration GreedyScan Erdos460.zero_in [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan Erdos460.selected.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan _private.GreedyScan.0.Erdos460.mem_step [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan Erdos460.Rough.eq_1 [propext]
+Declaration GreedyScan Erdos460.greedyPrefix.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan _private.GreedyScan.0.Erdos460.mem_after_scan [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan _private.GreedyScan.0.Erdos460.rough_test._proof_1_2 [propext, Quot.sound]
+Declaration GreedyScan Erdos460.scan_split [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan Erdos460.rough_selected [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan _private.GreedyScan.0.Erdos460.mem_after_scan._proof_1_3 [propext, Quot.sound]
+Declaration GreedyScan _private.GreedyScan.0.Erdos460.mem_after_scan._proof_1_2 [propext, Quot.sound]
+Declaration GreedyScan Erdos460.scan_iff._proof_1_1 [propext, Quot.sound]
+Declaration GreedyScan Erdos460.scan_iff [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan Erdos460.prefix_mono [propext, Classical.choice, Quot.sound]
+Declaration GreedyScan _private.GreedyScan.0.Erdos460.rough_test [propext, Classical.choice, Quot.sound]
+Audited GreedyScan (20 declarations)
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_6 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_19 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_11 [propext, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_phase._proof_1_4 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_10 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_12 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_16 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.large_primes [propext, Classical.choice, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_7 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_17 [propext, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_blocked._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_4 [propext, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_blocked._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.proper_peaks._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_phase._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_phase._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_phase._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.proper_peaks._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_blocked._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.proper_peaks._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_15 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.proper_peaks [propext, Classical.choice, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_phase._proof_1_5 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_8 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit [propext, Classical.choice, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_14 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_9 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_13 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_5 [propext, Quot.sound]
+Declaration GreedyPeaks Erdos460.even_hit._proof_1_18 [propext, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_blocked [propext, Classical.choice, Quot.sound]
+Declaration GreedyPeaks _private.GreedyPeaks.0.Erdos460.even_phase [propext, Classical.choice, Quot.sound]
+Audited GreedyPeaks (35 declarations)
+Declaration GreedyModulus Erdos460.choose_sparse_modulus [propext, Classical.choice, Quot.sound]
+Audited GreedyModulus (1 declarations)
+Declaration GreedyMass _private.GreedyMass.0.Erdos460.mul_mem_charge [propext, Classical.choice, Quot.sound]
+Declaration GreedyMass Erdos460.freeMass_start [propext, Classical.choice, Quot.sound]
+Declaration GreedyMass Erdos460.charge_lower [propext, Classical.choice, Quot.sound]
+Declaration GreedyMass Erdos460.freeMass_split [propext, Classical.choice, Quot.sound]
+Declaration GreedyMass _private.GreedyMass.0.Erdos460.free_summable [propext, Classical.choice, Quot.sound]
+Declaration GreedyMass Erdos460.charge.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyMass Erdos460.freeMass_nonneg [propext, Classical.choice, Quot.sound]
+Audited GreedyMass (7 declarations)
+Declaration GreedyTail Erdos460.telescope_interval [propext, Classical.choice, Quot.sound]
+Declaration GreedyTail Erdos460.subtotal [propext, Classical.choice, Quot.sound]
+Declaration GreedyTail Erdos460.subtotal_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedyTail Erdos460.small_tail [propext, Classical.choice, Quot.sound]
+Declaration GreedyTail Erdos460.aligned_tail [propext, Classical.choice, Quot.sound]
+Declaration GreedyTail _private.GreedyTail.0.Erdos460.mass_decreases [propext, Classical.choice, Quot.sound]
+Audited GreedyTail (6 declarations)
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.shift_charge_le [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift Erdos460.shifted_charge [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.short_charge [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.shift_inj [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift Erdos460.wt.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.long_charge [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.factorial_coprime_period [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.shift_inj._proof_1_2 [propext, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.shift_inj._proof_1_3 [propext, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.prime_dvd_period [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift Erdos460.charge.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.short_charge._proof_1_1 [propext, Quot.sound]
+Declaration GreedyShift _private.GreedyShift.0.Erdos460.shift_inj._proof_1_1 [propext, Quot.sound]
+Audited GreedyShift (13 declarations)
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.prime_step._proof_1_1 [propext, Quot.sound]
+Declaration GreedyEarly Erdos460.aligned_permitted [propext, Classical.choice, Quot.sound]
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.prime_step [propext, Classical.choice, Quot.sound]
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.aligned_dvd._proof_1_2 [propext, Quot.sound]
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.aligned_dvd._proof_1_1 [propext, Quot.sound]
+Declaration GreedyEarly Erdos460.early_zero [propext, Classical.choice, Quot.sound]
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.prime_step._proof_1_4 [propext, Quot.sound]
+Declaration GreedyEarly Erdos460.early_zero._proof_1_4 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.aligned_dvd [propext, Quot.sound]
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.prime_step._proof_1_5 [propext, Quot.sound]
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.prime_step._proof_1_2 [propext, Quot.sound]
+Declaration GreedyEarly _private.GreedyEarly.0.Erdos460.prime_step._proof_1_3 [propext, Quot.sound]
+Declaration GreedyEarly Erdos460.early_zero._proof_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEarly Erdos460.early_zero._proof_1_3 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEarly Erdos460.aligned_permitted._proof_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEarly Erdos460.early_zero._proof_1_1 [propext, Classical.choice, Quot.sound]
+Audited GreedyEarly (16 declarations)
+Declaration GreedySparse _private.GreedySparse.0.Erdos460.shifted_reciprocal_sq._proof_1_1 [propext, Quot.sound]
+Declaration GreedySparse Erdos460.sparse_squares._proof_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedySparse Erdos460.sparse_squares [propext, Classical.choice, Quot.sound]
+Declaration GreedySparse _private.GreedySparse.0.Erdos460.shifted_reciprocal_sq._proof_1_2 [propext, Quot.sound]
+Declaration GreedySparse Erdos460.sparse_squares._proof_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySparse _private.GreedySparse.0.Erdos460.shifted_reciprocal_sq [propext, Classical.choice, Quot.sound]
+Audited GreedySparse (6 declarations)
+Declaration GreedySecond Erdos460.aligned.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySecond Erdos460.scale_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedySecond _private.GreedySecond.0.Erdos460.restricted_shift._simp_1_3 [propext,
+ Classical.choice,
+ Quot.sound]
+Declaration GreedySecond Erdos460.permitted.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySecond Erdos460.err_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedySecond _private.GreedySecond.0.Erdos460.restricted_shift._proof_1_6 [propext,
+ Classical.choice,
+ Quot.sound]
+Declaration GreedySecond Erdos460.aligned_second [propext, Classical.choice, Quot.sound]
+Declaration GreedySecond _private.GreedySecond.0.Erdos460.restricted_shift._simp_1_4 [propext,
+ Classical.choice,
+ Quot.sound]
+Declaration GreedySecond _private.GreedySecond.0.Erdos460.restricted_shift [propext, Classical.choice, Quot.sound]
+Declaration GreedySecond _private.GreedySecond.0.Erdos460.restricted_shift._simp_1_5 [propext,
+ Classical.choice,
+ Quot.sound]
+Declaration GreedySecond Erdos460.err [propext, Classical.choice, Quot.sound]
+Declaration GreedySecond Erdos460.scale [propext, Classical.choice, Quot.sound]
+Declaration GreedySecond _private.GreedySecond.0.Erdos460.restricted_square [propext, Classical.choice, Quot.sound]
+Audited GreedySecond (13 declarations)
+Declaration GreedyMiddle _private.GreedyMiddle.0.Erdos460.single_middle [propext, Classical.choice, Quot.sound]
+Declaration GreedyMiddle _private.GreedyMiddle.0.Erdos460.with_error [propext, Classical.choice, Quot.sound]
+Declaration GreedyMiddle Erdos460.aligned_middle._proof_1_1 [propext, Quot.sound]
+Declaration GreedyMiddle Erdos460.aligned_middle [propext, Classical.choice, Quot.sound]
+Declaration GreedyMiddle _private.GreedyMiddle.0.Erdos460.single_middle.match_1_1 [propext,
+ Classical.choice,
+ Quot.sound]
+Declaration GreedyMiddle Erdos460.subtotal.eq_1 [propext, Classical.choice, Quot.sound]
+Audited GreedyMiddle (6 declarations)
+Declaration GreedyPublicTroughs Erdos460.separated_troughs._proof_1_5 [propext, Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.factorial_troughs._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.factorial_troughs [propext, Classical.choice, Quot.sound]
+Declaration GreedyPublicTroughs _private.GreedyPublicTroughs.0.Erdos460.sparse_above [propext,
+ Classical.choice,
+ Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.separated_troughs [propext, Classical.choice, Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.scale.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.factorial_troughs._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.separated_troughs._proof_1_4 [propext, Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.separated_troughs._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.separated_troughs._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPublicTroughs Erdos460.separated_troughs._proof_1_1 [propext, Quot.sound]
+Audited GreedyPublicTroughs (11 declarations)
+Declaration GreedyBranch _private.GreedyBranch.0.Erdos460.Forest.selected_prefix [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_9 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_1 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.least_selected [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_iff [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_8 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.owner_unique._proof_1_1 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.owner_unique [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.children [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_4 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_7 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_2 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_3 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_6 [propext, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.selected_avoids [propext, Classical.choice, Quot.sound]
+Declaration GreedyBranch Erdos460.Forest.missing_parent._proof_1_5 [propext, Quot.sound]
+Audited GreedyBranch (19 declarations)
+Declaration GreedyNeighbor Erdos460.total_neighbor [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.selected_neighbor._proof_1_4 [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.total_divergence_iff._proof_1_5 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.neighbor_bounds._proof_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.prefix_neighbor._simp_1_3 [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.neighborLoss [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.first_selected [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor _private.GreedyNeighbor.0.Erdos460.interval_loss._proof_1_1 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.selected_neighbor._proof_1_2 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.selected_neighbor._proof_1_3 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.neighbor_bounds [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor _private.GreedyNeighbor.0.Erdos460.interval_loss [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.prefix_neighbor [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.selected_neighbor._proof_1_1 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.total_divergence_iff [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.total_neighbor._proof_1_1 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.prefix_neighbor._proof_1_4 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.total_divergence_iff._proof_1_4 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.selected_neighbor._proof_1_5 [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.neighbor_bounds._proof_1_1 [propext, Quot.sound]
+Declaration GreedyNeighbor _private.GreedyNeighbor.0.Erdos460.neighbor_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.neighborLoss.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.selected_neighbor._proof_1_6 [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.prefix_neighbor._proof_1_2 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.total_divergence_iff._proof_1_2 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.total_divergence_iff._proof_1_3 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.first_selected._proof_1_1 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.prefix_neighbor._proof_1_1 [propext, Quot.sound]
+Declaration GreedyNeighbor Erdos460.selected_neighbor [propext, Classical.choice, Quot.sound]
+Declaration GreedyNeighbor Erdos460.total_divergence_iff._proof_1_1 [propext, Quot.sound]
+Audited GreedyNeighbor (30 declarations)
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_2 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_3 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.unique_owner [propext, Classical.choice, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_5 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.shift_scan [propext, Classical.choice, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction [propext, Classical.choice, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.shift_scan._proof_1_1 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_4 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_7 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.unique_owner._proof_1_1 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_8 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.Picked.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.shift_scan._proof_1_2 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.shift_scan._proof_1_3 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.by_square [propext, Classical.choice, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.Picked [propext, Classical.choice, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.zero_scan [propext, Classical.choice, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.first_multiple [propext, Classical.choice, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_1 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.shift_scan._proof_1_4 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_6 [propext, Quot.sound]
+Declaration GreedyOwner Erdos460.SquareClock.obstruction._proof_1_9 [propext, Classical.choice, Quot.sound]
+Audited GreedyOwner (22 declarations)
+Declaration GreedyExchange Erdos460.Exchange.no_old._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.compatible._proof_1_5 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.compatible._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.compatible._proof_1_3 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.unique._proof_1_5 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.compatible._proof_1_6 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.line._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.label_dvd [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.allowed.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.seed_ok._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.seed_ok._proof_1_3 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.seed_ok [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.empty_allowed [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.unique._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.unique [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.unique._proof_1_4 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.distance_bound._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.no_old [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.feasible_le [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.line [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.mass [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.small_common [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.distance_bound._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.unique._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.unique._proof_1_3 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.distance_bound [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.feasible.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.seed_ok._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.feasible [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.replacements [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.line._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.optimum [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.compatible._proof_1_4 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.allowed [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.aligned [propext]
+Declaration GreedyExchange Erdos460.Exchange.compatible._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.no_old._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.compatible [propext, Classical.choice, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.unique._proof_1_6 [propext, Quot.sound]
+Declaration GreedyExchange Erdos460.Exchange.selected_feasible [propext, Classical.choice, Quot.sound]
+Audited GreedyExchange (40 declarations)
+Declaration GreedySwap Erdos460.Exchange.exchange_lower [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.kept [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.late_witness._proof_1_1 [propext, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.erased [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.mixed [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.fee.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.disjoint_kept [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.late_witness._proof_1_5 [propext, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.feasible_exchange [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.bill [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.late_witness._proof_1_4 [propext, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.exchange_lower._proof_1_1 [propext, Quot.sound]
+Declaration GreedySwap Erdos460.totalSum.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.feasible_exchange._proof_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.survivor [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.mass.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.erased_le [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.late_witness._proof_1_2 [propext, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.late_witness._proof_1_3 [propext, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.fee [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.kept.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySwap Erdos460.Exchange.late_witness [propext, Classical.choice, Quot.sound]
+Audited GreedySwap (22 declarations)
+Declaration GreedyBill Erdos460.Exchange.majorant._proof_1 [propext]
+Declaration GreedyBill Erdos460.Exchange.hits_per_prime._proof_1_2 [propext, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.hits_per_prime._proof_1_3 [propext, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.majorant.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.hits_per_prime [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.basic_sum._proof_1_3 [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.before [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.one_step [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.basic_sum [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.basic_sum._simp_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.average_prime._proof_1_1 [propext, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.trial_aligned [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.average_prime [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.hits_per_prime._proof_1_1 [propext, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.before.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.majorizes [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.average_prime._proof_1_4 [propext, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.basic_sum._simp_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.majorant [propext, Classical.choice, Quot.sound]
+Declaration GreedyBill Erdos460.Exchange.trial.eq_1 []
+Declaration GreedyBill Erdos460.Exchange.trial []
+Declaration GreedyBill Erdos460.Exchange.hits_per_prime._proof_1_4 [propext, Quot.sound]
+Audited GreedyBill (22 declarations)
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._simp_1_10 [propext]
+Declaration GreedyGain Erdos460.Exchange.half_sum._proof_1_2 [propext, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.unbounded._proof_1_2 [propext, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.unbounded._proof_1_3 [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._simp_1_5 [propext]
+Declaration GreedyGain Erdos460.Exchange.simultaneous._proof_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.unbounded._proof_1_4 [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.simultaneous [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.trial_bound [propext]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._simp_1_8 [propext]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._simp_1_9 [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.unbounded [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.replacements.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.unbounded._proof_1_1 [propext, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.half_sum [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._simp_1_4 [propext]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._simp_1_6 [propext]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._simp_1_7 [propext]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._proof_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyGain Erdos460.Exchange.prime_average_total._proof_1_1 [propext, Classical.choice, Quot.sound]
+Audited GreedyGain (21 declarations)
+Declaration GreedyFront Erdos460.Exchange.initial_ok [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.priced._proof_1_1 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.labels_le [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.label_distance [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.price [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.obstruction._proof_1_5 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.obstruction._proof_1_1 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.second_initial._proof_1_2 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.second_initial._proof_1_3 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.first_initial [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.second_initial._proof_1_1 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.no_zero_false [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.obstruction._proof_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.obstruction._proof_1_3 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.obstruction [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.loss [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.different_labels [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.mass.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.priced [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.blocked [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.obstruction._proof_1_4 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.mass_difference [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.prefixOK [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.priced._proof_1_2 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.second_initial [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.mass_nonneg [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.label_distance._proof_1_1 [propext, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.initial [propext, Classical.choice, Quot.sound]
+Declaration GreedyFront Erdos460.Exchange.mass_point [propext, Classical.choice, Quot.sound]
+Audited GreedyFront (29 declarations)
+Declaration GreedyParity Erdos460.Exchange.loss.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.price_difference._proof_1_1 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.price_difference._proof_1_4 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.price.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.shift_reserve [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.drop_one [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.unseeded_odd._proof_1_1 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.unseeded_bound [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.lost_point [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.unseeded_bound._proof_1_2 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.unseeded_bound._proof_1_3 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.drop_two [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.locked_cost._proof_1_1 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.even_step._proof_1_2 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.even_step._proof_1_1 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.locked_cost._proof_1_2 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.locked_cost._proof_1_3 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.locked_cost [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.price_difference [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.unseeded_bound._proof_1_4 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.unseeded_bound._proof_1_1 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.avoids_two [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.drop_two._proof_1_1 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.seeded_bound._proof_1_1 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.seeded_bound [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.even_step [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.price_difference._proof_1_2 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.locked [propext, Classical.choice, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.shift_reserve._proof_1_1 [propext, Quot.sound]
+Declaration GreedyParity Erdos460.Exchange.unseeded_odd [propext, Classical.choice, Quot.sound]
+Audited GreedyParity (30 declarations)
+Declaration GreedySharp Erdos460.Exchange.maximizer_two._proof_1_1 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_out._proof_1_1 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_compatible._proof_1_4 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.attains_two._proof_1_2 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.candidate_ok._proof_1_4 [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one._proof_1_8 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_shift [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_compatible._proof_1_1 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.shiftOne [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.candidate_ok._proof_1_1 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one._proof_1_2 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one._proof_1_3 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.maximizer_one._proof_1_1 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.attains_two._proof_1_6 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.candidate.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one._proof_1_4 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.prefix_shift._proof_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.maximizer_two [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.prefix_shift._proof_1_3 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_shift._proof_1_5 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_rough._proof_1_2 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_rough._proof_1_1 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.shiftOne.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.prefix_shift._proof_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_out [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one._proof_1_5 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.candidate [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.replacements.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one._proof_1_7 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_shift._proof_1_3 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one._proof_1_6 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_compatible [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.candidate_ok [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_one._proof_1_1 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.candidate_ok._proof_1_3 [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_compatible._proof_1_3 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_compatible._proof_1_2 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.candidate_ok._proof_1_2 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.two_rough [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.attains_two._proof_1_1 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.attains_one [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.maximizer_one [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.maximizer_two._proof_1_2 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.initial_shift._proof_1_4 [propext, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.attains_two [propext, Classical.choice, Quot.sound]
+Declaration GreedySharp Erdos460.Exchange.prefix_shift [propext, Classical.choice, Quot.sound]
+Audited GreedySharp (48 declarations)
+Declaration GreedyPhase Erdos460.Exchange.unique_first_phase [propext, Classical.choice, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.unique_second_phase._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.charge_drop [propext, Classical.choice, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.unique_second_phase._proof_1_5 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.misplaced._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.misplaced._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.misplaced._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.unique_second_phase._proof_1_4 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.charge [propext, Classical.choice, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.charge_drop._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.unique_second_phase._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.unique_second_phase._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.unique_second_phase [propext, Classical.choice, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.misplaced [propext, Classical.choice, Quot.sound]
+Declaration GreedyPhase Erdos460.Exchange.unique_first_phase._proof_1_1 [propext, Quot.sound]
+Audited GreedyPhase (15 declarations)
+Declaration GreedyStability Erdos460.Exchange.missing_prime._proof_1_1 [propext, Quot.sound]
+Declaration GreedyStability Erdos460.Exchange.one_exception [propext, Classical.choice, Quot.sound]
+Declaration GreedyStability Erdos460.Exchange.adjusted [propext, Classical.choice, Quot.sound]
+Declaration GreedyStability Erdos460.Exchange.all_phases._proof_1_1 [propext, Quot.sound]
+Declaration GreedyStability Erdos460.Exchange.all_phases._proof_1_2 [propext, Quot.sound]
+Declaration GreedyStability Erdos460.Exchange.all_phases._proof_1_3 [propext, Quot.sound]
+Declaration GreedyStability Erdos460.Exchange.all_phases [propext, Classical.choice, Quot.sound]
+Declaration GreedyStability Erdos460.Exchange.missing_prime [propext, Classical.choice, Quot.sound]
+Declaration GreedyStability Erdos460.Exchange.one_exception._proof_1_1 [propext, Quot.sound]
+Audited GreedyStability (9 declarations)
+Declaration GreedyPool Erdos460.Exchange.thresholds [propext, Classical.choice, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.tangent [propext, Classical.choice, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.pool_gap._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.price_mono [propext, Classical.choice, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.medium_pools [propext, Classical.choice, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.small_scaled [propext, Classical.choice, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.oddPool._proof_1 [propext]
+Declaration GreedyPool Erdos460.Exchange.pool_gap [propext, Classical.choice, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.oddPool.eq_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.thresholds._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.oddPool [propext, Classical.choice, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.price_mono._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPool Erdos460.Exchange.thresholds._proof_1_2 [propext, Quot.sound]
+Audited GreedyPool (13 declarations)
+Declaration GreedyEven Erdos460.Exchange.locked_sharp._proof_1_5 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_step [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_sharp._proof_1_2 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_sharp._proof_1_3 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.short_lock._proof_1_2 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.short_lock._proof_1_3 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_sharp._proof_1_6 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_scope._proof_1_1 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_scope [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_step._proof_1_2 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_step._proof_1_3 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.short_lock._proof_1_4 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_step._proof_1_1 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_scope._proof_1_2 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.short_lock._proof_1_1 [propext, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.short_lock [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_sharp._proof_1_4 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_sharp._proof_1_1 [propext, Classical.choice, Quot.sound]
+Declaration GreedyEven Erdos460.Exchange.locked_sharp [propext, Classical.choice, Quot.sound]
+Audited GreedyEven (19 declarations)
+Declaration GreedyExact Erdos460.Exchange.full_second._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_11 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_9 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_4 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.first_iff._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.first_iff._proof_1_3 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_4 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_9 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_11 [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.full_second [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_3 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_10 [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_16 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_12 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.sharp_second._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_8 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.full_first._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_14 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_7 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_17 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_6 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.full_second._proof_1_4 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.sharp_first [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_13 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.sharp_second [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_5 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_18 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_5 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_15 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.first_iff._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.first_iff [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate._proof_1_6 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_7 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.full_second._proof_1_5 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.full_second._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.full_second._proof_1_3 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.full_first [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_1 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_8 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_10 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.short_candidate [propext, Classical.choice, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_2 [propext, Quot.sound]
+Declaration GreedyExact Erdos460.Exchange.second_iff._proof_1_3 [propext, Quot.sound]
+Audited GreedyExact (46 declarations)
+Declaration GreedyPublic _private.GreedyPublic.0.Erdos460.total_test [propext, Classical.choice, Quot.sound]
+Declaration GreedyPublic Erdos460.Proper.eq_1 [propext]
+Declaration GreedyPublic Erdos460.greedy_loss._proof_1_1 [propext, Quot.sound]
+Declaration GreedyPublic _private.GreedyPublic.0.Erdos460.scan_eq [propext, Classical.choice, Quot.sound]
+Declaration GreedyPublic _private.GreedyPublic.0.Erdos460._aux_GreedyPublic___macroRules__private_GreedyPublic_0_Erdos460_termRawScan_1 []
+Declaration GreedyPublic _private.GreedyPublic.0.Erdos460.rough_formula [propext, Classical.choice, Quot.sound]
+Declaration GreedyPublic Erdos460.greedy_loss [propext, Classical.choice, Quot.sound]
+Declaration GreedyPublic Erdos460.greedy_loss._proof_1_2 [propext, Quot.sound]
+Declaration GreedyPublic Erdos460.greedy_loss._proof_1_3 [propext, Quot.sound]
+Declaration GreedyPublic Erdos460.oscillation [propext, Classical.choice, Quot.sound]
+Declaration GreedyPublic _private.GreedyPublic.0.Erdos460.termRawScan []
+Declaration GreedyPublic Erdos460.oscillation._simp_1_1 [propext, Classical.choice, Quot.sound]
+Audited GreedyPublic (12 declarations)
+37 modules, 617 declarations, 557 theorems
+Axiom union [Quot.sound, Classical.choice, propext]
+Native type Erdos460.oscillation (78 constants) [Bool,
+ Nat,
+ Finset,
+ Nat.rec,
+ ite,
+ Eq,
+ Bool.true,
+ instDecidableEqBool,
+ Singleton.singleton,
+ Finset.instSingleton,
+ OfNat.ofNat,
+ instOfNatNat,
+ EmptyCollection.emptyCollection,
+ Finset.instEmptyCollection,
+ Or,
+ HAdd.hAdd,
+ instHAdd,
+ instAddNat,
+ Membership.mem,
+ SetLike.instMembership,
+ Finset.instSetLike,
+ Nat.Coprime,
+ HSub.hSub,
+ instHSub,
+ instSubNat,
+ instDecidableOr,
+ instDecidableEqNat,
+ Finset.decidableDforallFinset,
+ Nat.instDecidableCoprime,
+ Insert.insert,
+ Finset.instInsert,
+ Finset.filter,
+ And,
+ LT.lt,
+ instLTNat,
+ instDecidableAnd,
+ Nat.decLt,
+ Exists,
+ Nat.Prime,
+ LE.le,
+ instLENat,
+ Dvd.dvd,
+ Nat.instDvd,
+ Real,
+ Finset.sum,
+ Real.instAddCommMonoid,
+ HDiv.hDiv,
+ instHDiv,
+ DivInvMonoid.toDiv,
+ Real.instDivInvMonoid,
+ One.toOfNat1,
+ Real.instOne,
+ Nat.cast,
+ Real.instNatCast,
+ Classical.propDecidable,
+ Not,
+ instDecidableNot,
+ Real.instAdd,
+ Finset.Ico,
+ Nat.instPreorder,
+ Nat.instLocallyFiniteOrder,
+ Real.instLT,
+ Zero.toOfNat0,
+ Real.instZero,
+ GE.ge,
+ Filter.Tendsto,
+ Filter.atTop,
+ Real.instPreorder,
+ Bool.false,
+ Finset.image,
+ Nat.succ,
+ Real.instLE,
+ Real.instSub,
+ instOfNatAtLeastTwo,
+ Nat.instAtLeastTwoHAddOfNat,
+ Nat.instNeZeroSucc,
+ Iff,
+ Filter.Eventually]
+Native type Erdos460.greedy_loss (80 constants) [Bool,
+ Nat,
+ Finset,
+ Nat.rec,
+ ite,
+ Eq,
+ Bool.true,
+ instDecidableEqBool,
+ Singleton.singleton,
+ Finset.instSingleton,
+ OfNat.ofNat,
+ instOfNatNat,
+ EmptyCollection.emptyCollection,
+ Finset.instEmptyCollection,
+ Or,
+ HAdd.hAdd,
+ instHAdd,
+ instAddNat,
+ Membership.mem,
+ SetLike.instMembership,
+ Finset.instSetLike,
+ Nat.Coprime,
+ HSub.hSub,
+ instHSub,
+ instSubNat,
+ instDecidableOr,
+ instDecidableEqNat,
+ Finset.decidableDforallFinset,
+ Nat.instDecidableCoprime,
+ Insert.insert,
+ Finset.instInsert,
+ Finset.filter,
+ And,
+ LT.lt,
+ instLTNat,
+ instDecidableAnd,
+ Nat.decLt,
+ Real,
+ Finset.sum,
+ Real.instAddCommMonoid,
+ HDiv.hDiv,
+ instHDiv,
+ DivInvMonoid.toDiv,
+ Real.instDivInvMonoid,
+ One.toOfNat1,
+ Real.instOne,
+ Nat.cast,
+ Real.instNatCast,
+ Ne,
+ LE.le,
+ instLENat,
+ Real.instSub,
+ Nat.decLe,
+ Nat.primesBelow,
+ Iff,
+ Real.instLE,
+ instOfNatAtLeastTwo,
+ Nat.instAtLeastTwoHAddOfNat,
+ Nat.instNeZeroSucc,
+ Max.max,
+ Real.instMax,
+ Zero.toOfNat0,
+ Real.instZero,
+ Bool.false,
+ Exists,
+ Dvd.dvd,
+ Nat.instDvd,
+ HPow.hPow,
+ instHPow,
+ NPow.toPow,
+ Monoid.toNPow,
+ Nat.instMonoid,
+ primorial,
+ HMul.hMul,
+ instHMul,
+ Real.instMul,
+ Finset.card,
+ GE.ge,
+ Real.instLT,
+ Real.instAdd]
